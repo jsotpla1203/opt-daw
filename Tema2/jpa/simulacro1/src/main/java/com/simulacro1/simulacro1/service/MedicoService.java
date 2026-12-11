@@ -5,21 +5,27 @@ import com.simulacro1.simulacro1.repository.MedicoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class MedicosService {
+public class MedicoService {
 
     @Autowired
     private MedicoRepository medicoRepository;
 
-    public Medico crear(Medico medico){
+    public Medico registrar(Medico medico){
         return medicoRepository.save(medico);
     }
 
-    public List<Medico> buscarPorEspecialidad(String especialidad){
-        return medicoRepository.findByEspecialidadIgnoreCase(especialidad);
+    public List<Medico> buscarEspecialidad(String especialidad){
+
+        List<Medico> medicos = new ArrayList<>();
+
+        for (Medico medico : medicoRepository.findByEspecialidadIgnoreCase(especialidad)){
+            medicos.add(medico);
+        }
+
+        return medicos;
     }
-
-
 }

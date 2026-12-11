@@ -1,13 +1,13 @@
 package com.simulacro1.simulacro1.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -22,7 +22,7 @@ public class Cita {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "La fecha es obligatoria")
+    @NotNull(message = "La fecha es obligatoria")
     @Column(nullable = false)
     private LocalDateTime fechaHora;
 
@@ -30,9 +30,11 @@ public class Cita {
 
     @ManyToOne
     @JoinColumn(name = "paciente_id", nullable = false)
+    @JsonIgnoreProperties("citas")
     private Paciente paciente;
 
     @ManyToOne
     @JoinColumn(name = "medico_id", nullable = false)
+    @JsonIgnoreProperties("citas")
     private Medico medico;
 }

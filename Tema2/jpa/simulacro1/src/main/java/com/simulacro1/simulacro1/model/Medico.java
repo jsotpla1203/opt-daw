@@ -1,5 +1,6 @@
 package com.simulacro1.simulacro1.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -23,13 +24,14 @@ public class Medico {
     private Long id;
 
     @NotBlank(message = "El nombre es obligatorio")
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = 50)
     private String nombre;
 
     @NotBlank(message = "La especialidad es obligatoria")
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = 20)
     private String especialidad;
 
     @OneToMany(mappedBy = "medico")
+    @JsonIgnoreProperties("medico")
     private List<Cita> citas = new ArrayList<>();
 }

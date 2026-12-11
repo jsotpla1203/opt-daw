@@ -8,5 +8,4 @@ import java.util.List;
 public interface MedicoRepository extends JpaRepository<Medico, Long> {
 
     List<Medico> findByEspecialidadIgnoreCase(String especialidad);
-
 }

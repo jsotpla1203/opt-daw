@@ -1,42 +1,46 @@
 package com.simulacro1.simulacro1.controller;
 
-import com.simulacro1.simulacro1.dto.CitaDto;
-import com.simulacro1.simulacro1.dto.MotivoDto;
+import com.simulacro1.simulacro1.dto.CitaRequestDto;
+import com.simulacro1.simulacro1.dto.MotivoRequestDto;
 import com.simulacro1.simulacro1.model.Cita;
-import com.simulacro1.simulacro1.service.CitasService;
+import com.simulacro1.simulacro1.model.Paciente;
+import com.simulacro1.simulacro1.service.CitaService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
+@Controller
 @RequestMapping("/citas")
 public class CitaController {
+
     @Autowired
-    private CitasService citasService;
+    private CitaService citaService;
 
     @PostMapping
-    public ResponseEntity<Cita> agendar(@Valid @RequestBody CitaDto datos) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(citasService.agendar(datos));
+    public ResponseEntity<Cita> nueva(@Valid @RequestBody CitaRequestDto citaRequestDto){
+        return ResponseEntity.status(HttpStatus.CREATED).body(citaService.agendar(citaRequestDto));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> cancelar(@PathVariable Long id) {
-        citasService.cancelarCita(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity cancelar(@PathVariable Long id){
+        citaService.cancelar(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PatchMapping("/{id}/motivo")
-    public ResponseEntity<Cita> actualizarMotivo(@PathVariable Long id,
-                                                 @Valid @RequestBody MotivoDto datos) {
-        return ResponseEntity.ok(citasService.actualizarMotivo(id, datos.getMotivo()));
+    public ResponseEntity<Cita> motivo(@PathVariable Long id,
+                                       @Valid @RequestBody MotivoRequestDto motivo){
+        return ResponseEntity.status(HttpStatus.OK).body(citaService.motivo(id, motivo.getMotivo()));
     }
 
     @GetMapping("/paciente/{pacienteId}")
-    public ResponseEntity<List<Cita>> dePaciente(@PathVariable Long pacienteId) {
-        return ResponseEntity.ok(citasService.verHistorial(pacienteId));
+    public ResponseEntity<List<Cita>> historial(@PathVariable Long pacienteId){
+        return ResponseEntity.ok(citaService.historial(pacienteId));
     }
+
 }

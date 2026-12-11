@@ -10,25 +10,26 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
 @RestController
 @RequestMapping("/api/capturas")
 public class CapturaController {
 
-        @Autowired
-        private CapturaService capturaService;
+    @Autowired
+    private CapturaService capturaService;
 
-        @PostMapping
-        public ResponseEntity<CapturaResponseDto> registrar(@Valid @RequestBody CapturaRequestDto datos) {
-            return ResponseEntity.status(HttpStatus.CREATED).body(capturaService.registrarCaptura(datos));
-        }
-
-        @GetMapping("/entrenador/{id}")
-        public ResponseEntity<List<CapturaResponseDto>> deEntrenador(@PathVariable Long id) {
-            return ResponseEntity.ok(capturaService.capturasEntrenador(id));
-        }
-
-        @GetMapping("/entrenador/{id}/total")
-        public ResponseEntity<Long> total(@PathVariable Long id) {
-            return ResponseEntity.ok(capturaService.totalCapturas(id));
-        }
+    @PostMapping
+    public ResponseEntity<CapturaResponseDto> registrarCap(@Valid @RequestBody CapturaRequestDto capturaRequestDto){
+        return ResponseEntity.status(HttpStatus.CREATED).body(capturaService.registrar(capturaRequestDto));
     }
+
+    @GetMapping("/entrenador/{id}")
+    public ResponseEntity<List<CapturaResponseDto>> capturas(@PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.OK).body(capturaService.capturas(id));
+    }
+
+    @GetMapping("/entrenador/{id}/total")
+    public ResponseEntity<Long> total(@PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.OK).body(capturaService.total(id));
+    }
+}

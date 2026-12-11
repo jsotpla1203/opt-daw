@@ -1,6 +1,7 @@
 package com.simulacro1.simulacro1.service;
 
-import com.simulacro1.simulacro1.dto.CitaDto;
+import com.simulacro1.simulacro1.dto.CitaRequestDto;
+import com.simulacro1.simulacro1.dto.MotivoRequestDto;
 import com.simulacro1.simulacro1.exception.CitaOcupadaException;
 import com.simulacro1.simulacro1.exception.RecursoNoEncontradoException;
 import com.simulacro1.simulacro1.model.Cita;
@@ -14,26 +15,29 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
+
 @Service
-public class CitasService {
+public class CitaService {
 
     @Autowired
-    private CitaRepository citaRepository;
+    CitaRepository citaRepository;
 
     @Autowired
-    private PacienteRepository pacienteRepository;
+    MedicoRepository medicoRepository;
 
     @Autowired
-    private MedicoRepository medicoRepository;
+    PacienteRepository pacienteRepository;
 
-    public Cita agendar(CitaDto datos){
+    public Cita agendar(CitaRequestDto datos){
         Paciente paciente = pacienteRepository.findById(datos.getPacienteId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el paciente " + datos.getPacienteId()));
-        Medico medico = medicoRepository.findById(datos.getMedicoId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el medico " + datos.getPacienteId()));
 
-        if (citaRepository.existsByMedicoIdAndFechaHora(medico.getId(), datos.getFechaHora())) {
-            throw new CitaOcupadaException("El medico" + medico.getNombre() + "ya tiene una cita el" + datos.getFechaHora());
+        Medico medico = medicoRepository.findById(datos.getMedicoId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el medico "  + datos.getMedicoId()));
+
+        if (citaRepository.existsByMedicoIdAndFechaHora(datos.getMedicoId(), datos.getFechaHora())){
+            throw new CitaOcupadaException("La cita de" + medico.getNombre() +  " esta ocupada");
         }
 
         Cita cita = new Cita();
@@ -45,28 +49,28 @@ public class CitasService {
         return citaRepository.save(cita);
     }
 
-    public void cancelarCita(Long id){
-        if (!citaRepository.existsById(id)){
-            throw new RecursoNoEncontradoException("No exsiste la cita con el id " + id);
+    public void cancelar(Long id){
+        if (!citaRepository.existsById(id)) {
+            throw new RecursoNoEncontradoException("No existe la cita " + id);
         }
         citaRepository.deleteById(id);
     }
 
-    public Cita actualizarMotivo(Long id, String motivo){
-        Cita cita = new Cita();
-        if (!citaRepository.existsById(id)){
-            throw new RecursoNoEncontradoException("No exsiste la cita con el id " + id);
-        }
+    public Cita motivo(Long id, String motivo){
+        Cita cita = citaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la cita " + id));
 
         cita.setMotivo(motivo);
-
         return citaRepository.save(cita);
     }
 
-    public List<Cita> verHistorial(Long id){
+    public List<Cita> historial(Long id){
         Paciente paciente = pacienteRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado al paciente con el ID " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe"));
 
         return citaRepository.findByPacienteIdOrderByFechaHoraAsc(id);
     }
+
+
+
 }

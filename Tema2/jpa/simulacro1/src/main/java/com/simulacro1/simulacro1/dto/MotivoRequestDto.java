@@ -8,9 +8,9 @@ import lombok.Setter;
 
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
-public class MotivoDto {
+@AllArgsConstructor
+public class MotivoRequestDto {
 
     @NotBlank(message = "El motivo es obligatorio")
     private String motivo;

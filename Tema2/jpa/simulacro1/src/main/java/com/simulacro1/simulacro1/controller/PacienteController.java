@@ -19,13 +19,11 @@ public class PacienteController {
 
     @PostMapping
     public ResponseEntity<Paciente> crear(@Valid @RequestBody Paciente paciente){
-        return ResponseEntity.status(HttpStatus.CREATED).body(pacienteService.crear(paciente));
+        return ResponseEntity.status(HttpStatus.CREATED).body(pacienteService.registrar(paciente));
     }
 
     @GetMapping
-    public ResponseEntity<List<Paciente>> mostrarTodos(){
-        return ResponseEntity.status(HttpStatus.OK).body(pacienteService.mostrarTodos());
+    public ResponseEntity<List<Paciente>> ver(){
+        return ResponseEntity.status(HttpStatus.OK).body(pacienteService.verPacientes());
     }
-
-
 }

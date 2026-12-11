@@ -31,57 +31,60 @@ public class CapturaService {
 
     private static final int MAX_CAPTURAS = 6;
 
+    public CapturaResponseDto registrar(CapturaRequestDto datos){
+        Pokemon pokemon = pokemonRepository.findById(datos.getPokemonId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado al pokemon con id " + datos.getPokemonId()));
 
-    public CapturaResponseDto registrarCaptura(CapturaRequestDto capturaRequestDto){
+        Entrenador entrenador = entrenadorRepository.findById(datos.getEntrenadorId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado el entrenador con el id " + datos.getEntrenadorId()));
 
-        Entrenador entrenador = entrenadorRepository.findById(capturaRequestDto.getEntrenadorId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el entrenador " + capturaRequestDto.getEntrenadorId()));
-
-        Pokemon pokemon = pokemonRepository.findById(capturaRequestDto.getPokemonId())
-                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el pokemon " + capturaRequestDto.getPokemonId()));
-
-
-        if (capturaRepository.countByEntrenadorId(entrenador.getId()) >= MAX_CAPTURAS) {
-            throw new LimiteCapturasException("El entrenador " + entrenador.getNombre()
-                    + " ya tiene " + MAX_CAPTURAS + " capturas");
+        if (capturaRepository.countByEntrenadorId(datos.getEntrenadorId()) >= MAX_CAPTURAS){
+            throw new LimiteCapturasException("El entrenador ya tiene seis capturas");
         }
 
         Captura captura = new Captura();
         captura.setEntrenador(entrenador);
-        captura.setPokemon(pokemon);
-        captura.setMote(capturaRequestDto.getMote());
         captura.setFechaCaptura(LocalDateTime.now());
+        captura.setMote(datos.getMote());
+        captura.setPokemon(pokemon);
 
-        return convertirADto(capturaRepository.save(captura));
+        return pasarDto(capturaRepository.save(captura));
+
     }
 
-    public List<CapturaResponseDto> capturasEntrenador(Long id){
+    public List<CapturaResponseDto> capturas(Long id){
 
-        List<CapturaResponseDto> resultado = new ArrayList<>();
-        for (Captura captura : capturaRepository.findAllByEntrenadorId(id)) {
-            resultado.add(convertirADto(captura));
+        if (!entrenadorRepository.existsById(id)) {
+            throw new RecursoNoEncontradoException("No hay un entrenador con el id " + id);
         }
-        return resultado;
-    }
 
+        List<CapturaResponseDto> capturas = new ArrayList<>();
 
-    public long totalCapturas(Long entrenadorId) {
-        comprobarEntrenador(entrenadorId);
-        return capturaRepository.countByEntrenadorId(entrenadorId);
-    }
-
-    private void comprobarEntrenador(Long entrenadorId) {
-        if (!entrenadorRepository.existsById(entrenadorId)) {
-            throw new RecursoNoEncontradoException("No existe el entrenador " + entrenadorId);
+        for (Captura captura : capturaRepository.findByEntrenadorId(id)){
+            capturas.add(pasarDto(captura));
         }
+
+        return capturas;
+
     }
 
-    private CapturaResponseDto convertirADto(Captura captura) {
+    public Long total(Long id){
+
+        if (!entrenadorRepository.existsById(id)){
+            throw new RecursoNoEncontradoException("No hay un entrenador con el id " + id);
+        }
+
+        return capturaRepository.countByEntrenadorId(id);
+
+    }
+
+    private CapturaResponseDto pasarDto(Captura captura){
         return new CapturaResponseDto(
                 captura.getId(),
                 captura.getEntrenador().getNombre(),
                 captura.getPokemon().getNombre(),
                 captura.getFechaCaptura(),
-                captura.getMote());
+                captura.getMote()
+        );
     }
 }
